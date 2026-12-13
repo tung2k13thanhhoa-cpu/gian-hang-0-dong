@@ -7,7 +7,8 @@
   "nav": {
     "home": "Trang chủ",
     "about": "Về dự án",
-    "send": "Gửi quà"
+    "send": "Gửi quà",
+    "memberLogin": "Thành viên dự án"
   },
   "home": {
     "heroTitle": "Gian Hàng 0 Đồng",

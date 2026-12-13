@@ -7,7 +7,8 @@
   "nav": {
     "home": "Home",
     "about": "About",
-    "send": "Send"
+    "send": "Send",
+    "memberLogin": "Project Member"
   },
   "home": {
     "heroTitle": "Zero-Dong Stall",

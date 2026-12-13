@@ -1,60 +1,104 @@
-import { useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../i18n/LanguageContext';
 import LanguageToggle from './LanguageToggle';
 
 const NAV_ITEMS = [
-  { id: 'home', key: 'nav.home' },
-  { id: 'about', key: 'nav.about' },
-  { id: 'send', key: 'nav.send', highlight: true },
+  { id: 'home', labelKey: 'nav.home' },
+  { id: 'about', labelKey: 'nav.about' },
+  { id: 'send', labelKey: 'nav.send' },
 ];
 
-export default function Sidebar({ activeSection, onSelectSection }) {
-  const { t, lang } = useLanguage();
+export default function Sidebar() {
+  const { t } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
-  const itemRefs = useRef([]);
-  const [indicator, setIndicator] = useState({ left: 0, width: 0, visible: false });
 
-  const isAdminPage = location.pathname.startsWith('/admin');
+  const isLanding = location.pathname === '/';
+  const [activeSection, setActiveSection] = useState('home');
+  const [sliderStyle, setSliderStyle] = useState({
+    width: 0,
+    transform: 'translateX(0px)',
+    opacity: 0,
+  });
 
-  useEffect(() => {
-    const updateIndicator = () => {
-      if (isAdminPage) {
-        setIndicator((prev) => ({ ...prev, visible: false }));
-        return;
-      }
+  const navRef = useRef(null);
+  const tabRefs = useRef({});
 
-      const activeIndex = NAV_ITEMS.findIndex((item) => item.id === activeSection);
-      if (activeIndex === -1 || !itemRefs.current[activeIndex]) {
-        setIndicator((prev) => ({ ...prev, visible: false }));
-        return;
-      }
-
-      const activeEl = itemRefs.current[activeIndex];
-      setIndicator({
-        left: activeEl.offsetLeft,
-        width: activeEl.offsetWidth,
-        visible: true,
-      });
-    };
-
-    updateIndicator();
-    window.addEventListener('resize', updateIndicator);
-    return () => window.removeEventListener('resize', updateIndicator);
-  }, [activeSection, isAdminPage, lang]);
-
-  const handleNavClick = (sectionId) => {
-    if (isAdminPage) {
-      navigate('/');
-      setTimeout(() => {
-        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
-      }, 100);
+  const updateSlider = useCallback(() => {
+    if (!isLanding) {
+      setSliderStyle((prev) => ({ ...prev, opacity: 0 }));
       return;
     }
 
-    onSelectSection?.(sectionId);
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+    const activeEl = tabRefs.current[activeSection];
+    if (!activeEl) return;
+
+    setSliderStyle({
+      width: activeEl.offsetWidth,
+      transform: `translateX(${activeEl.offsetLeft}px)`,
+      opacity: 1,
+    });
+  }, [activeSection, isLanding]);
+
+  // Cập nhật vị trí thanh trượt khi đổi tab, đổi ngôn ngữ hoặc đổi kích thước màn hình
+  useEffect(() => {
+    updateSlider();
+    const timer = setTimeout(updateSlider, 60);
+    window.addEventListener('resize', updateSlider);
+
+    let observer;
+    if (navRef.current && typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(updateSlider);
+      observer.observe(navRef.current);
+    }
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('resize', updateSlider);
+      if (observer) observer.disconnect();
+    };
+  }, [updateSlider, t]);
+
+  // Tự động nhận diện mục đang xem khi cuộn trang
+  useEffect(() => {
+    if (!isLanding) return;
+
+    const handleScroll = () => {
+      const scrollPos = window.scrollY + 180;
+      let current = 'home';
+
+      for (const item of NAV_ITEMS) {
+        const el = document.getElementById(item.id);
+        if (el && el.offsetTop <= scrollPos) {
+          current = item.id;
+        }
+      }
+      setActiveSection(current);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [isLanding]);
+
+  const scrollToSection = (sectionId) => {
+    const scrollAction = () => {
+      setActiveSection(sectionId);
+      const target = document.getElementById(sectionId);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (sectionId === 'home') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    };
+
+    if (!isLanding) {
+      navigate('/');
+      setTimeout(scrollAction, 100);
+    } else {
+      scrollAction();
+    }
   };
 
   return (
@@ -63,40 +107,49 @@ export default function Sidebar({ activeSection, onSelectSection }) {
         <button
           type="button"
           className="topbar-brand topbar-brand-btn"
-          onClick={() => handleNavClick('home')}
+          onClick={() => scrollToSection('home')}
         >
-          <img src="/media/icon.ico" alt="Gian Hàng 0 Đồng" className="brand-mark" />
-          <div className="brand-text">
+          <img
+            src="/media/icon.ico"
+            alt={t('brand.name')}
+            className="brand-mark"
+          />
+          <span className="brand-text">
             <span className="brand-name">{t('brand.name')}</span>
             <span className="brand-tagline">{t('brand.tagline')}</span>
-          </div>
+          </span>
         </button>
 
-        <nav className="topbar-nav" aria-label="Main navigation">
-          <span
-            className="nav-slider"
-            aria-hidden="true"
-            style={{
-              transform: `translateX(${indicator.left}px)`,
-              width: `${indicator.width}px`,
-              opacity: indicator.visible ? 1 : 0,
-            }}
-          />
-
-          {NAV_ITEMS.map((item, idx) => (
-            <button
-              key={item.id}
-              type="button"
-              ref={(el) => (itemRefs.current[idx] = el)}
-              onClick={() => handleNavClick(item.id)}
-              className={`nav-tab ${!isAdminPage && activeSection === item.id ? 'active' : ''}`}
-            >
-              {t(item.key)}
-            </button>
-          ))}
+        <nav className="topbar-nav" ref={navRef} aria-label="Main navigation">
+          <span className="nav-slider" style={sliderStyle} aria-hidden="true" />
+          {NAV_ITEMS.map((item) => {
+            const isActive = isLanding && activeSection === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                ref={(el) => {
+                  tabRefs.current[item.id] = el;
+                }}
+                className={`nav-tab${isActive ? ' active' : ''}`}
+                onClick={() => scrollToSection(item.id)}
+              >
+                {t(item.labelKey)}
+              </button>
+            );
+          })}
         </nav>
 
         <div className="topbar-right">
+          <NavLink
+            to="/admin"
+            className={({ isActive }) =>
+              `member-login-btn${isActive ? ' active' : ''}`
+            }
+          >
+            <span aria-hidden="true">🔒</span>
+            <span>{t('nav.memberLogin')}</span>
+          </NavLink>
           <LanguageToggle />
         </div>
       </div>

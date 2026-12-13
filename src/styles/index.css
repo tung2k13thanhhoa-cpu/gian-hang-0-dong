@@ -1097,3 +1097,54 @@ a {
     grid-template-columns: 1fr;
   }
 }
+.brand-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  object-fit: cover;
+  display: block;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+/* ==================== PROJECT MEMBER LOGIN BUTTON ==================== */
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.member-login-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #e4efe9;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  white-space: nowrap;
+  transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.2s ease, color 0.22s ease;
+}
+
+.member-login-btn:hover {
+  background: rgba(213, 150, 53, 0.25);
+  border-color: rgba(213, 150, 53, 0.65);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.member-login-btn.active {
+  background: linear-gradient(135deg, #d59635 0%, #bd7d20 100%);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(201, 138, 44, 0.35);
+}
+
+@media (max-width: 560px) {
+  .member-login-btn {
+    padding: 6px 10px;
+    font-size: 0.76rem;
+  }
+}
