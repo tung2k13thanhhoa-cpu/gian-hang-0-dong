@@ -14,14 +14,20 @@ function formatDateVN(dateStr) {
 }
 
 export default function AdminTable({
-  submissions = [],
+  submissions,
+  gifts,
+  items,
+  data,
   onMarkThanked,
+  onToggleThanked,
   updatingId = null,
 }) {
   const { t } = useLanguage();
+  const rows = submissions ?? gifts ?? items ?? data ?? [];
+  const handleAction = onMarkThanked || onToggleThanked;
 
-  if (!submissions.length) {
-    return <div className="admin-empty">{t('admin.empty')}</div>;
+  if (!rows.length) {
+    return <div className="empty-state">{t('admin.empty')}</div>;
   }
 
   return (
@@ -40,17 +46,25 @@ export default function AdminTable({
           </tr>
         </thead>
         <tbody>
-          {submissions.map((item) => {
+          {rows.map((item) => {
             const isUpdating = updatingId === item.id;
 
             return (
-              <tr key={item.id}>
+              <tr key={item.id} className={item.thanked ? 'row-thanked' : ''}>
                 <td>
                   <strong>{item.fullName}</strong>
                 </td>
                 <td>{formatDateVN(item.createdAt)}</td>
-                <td>{item.phone}</td>
-                <td>{item.email}</td>
+                <td>
+                  <a className="table-link" href={`tel:${item.phone}`}>
+                    {item.phone}
+                  </a>
+                </td>
+                <td>
+                  <a className="table-link" href={`mailto:${item.email}`}>
+                    {item.email}
+                  </a>
+                </td>
                 <td>{item.address || '—'}</td>
                 <td>{item.note || '—'}</td>
                 <td>
@@ -70,9 +84,9 @@ export default function AdminTable({
                   ) : (
                     <button
                       type="button"
-                      className="btn btn-primary btn-small"
+                      className="btn-status"
                       disabled={isUpdating}
-                      onClick={() => onMarkThanked && onMarkThanked(item.id, true)}
+                      onClick={() => handleAction && handleAction(item.id, true)}
                     >
                       {isUpdating ? t('admin.updating') : t('admin.btnMarkThanked')}
                     </button>

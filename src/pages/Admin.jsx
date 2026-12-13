@@ -1,88 +1,106 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
+import AdminTable from '../components/AdminTable';
 import {
   loginAdmin,
   fetchGiftSubmissions,
   updateThankedStatus,
 } from '../services/api';
-import AdminTable from '../components/AdminTable';
 
-const SESSION_PWD_KEY = 'gh0d_admin_pwd';
+const STORAGE_KEY = 'gh0d_admin_password';
 
 export default function Admin() {
   const { t } = useLanguage();
   const [adminPassword, setAdminPassword] = useState(
-    () => sessionStorage.getItem(SESSION_PWD_KEY) || ''
+    () => sessionStorage.getItem(STORAGE_KEY) || ''
+  );
+  const [isAuthenticated, setIsAuthenticated] = useState(
+    () => Boolean(sessionStorage.getItem(STORAGE_KEY))
   );
   const [passwordInput, setPasswordInput] = useState('');
-  const [authError, setAuthError] = useState('');
+  const [loginError, setLoginError] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
 
-  const [items, setItems] = useState([]);
+  const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState('');
   const [updatingId, setUpdatingId] = useState(null);
 
-  const isAuthenticated = Boolean(adminPassword);
-
-  const loadData = useCallback(async () => {
-    if (!adminPassword) return;
+  const loadSubmissions = useCallback(async (pwd) => {
+    if (!pwd) return;
     setLoading(true);
+    setLoadError('');
     try {
-      const data = await fetchGiftSubmissions(adminPassword);
-      setItems(data);
+      const data = await fetchGiftSubmissions(pwd);
+      setSubmissions(Array.isArray(data) ? data : []);
     } catch (err) {
-      console.error('Failed to fetch submissions:', err);
-      sessionStorage.removeItem(SESSION_PWD_KEY);
+      console.error('Failed to load submissions:', err);
+      setLoadError(t('admin.wrongPassword'));
+      sessionStorage.removeItem(STORAGE_KEY);
       setAdminPassword('');
-      setAuthError(t('admin.wrongPassword'));
+      setIsAuthenticated(false);
     } finally {
       setLoading(false);
     }
-  }, [adminPassword, t]);
+  }, [t]);
 
   useEffect(() => {
-    if (isAuthenticated) {
-      loadData();
+    if (isAuthenticated && adminPassword) {
+      loadSubmissions(adminPassword);
     }
-  }, [isAuthenticated, loadData]);
+  }, [isAuthenticated, adminPassword, loadSubmissions]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    setAuthError('');
-    setLoggingIn(true);
+    if (!passwordInput.trim()) {
+      setLoginError(t('admin.wrongPassword'));
+      return;
+    }
 
+    setLoggingIn(true);
+    setLoginError('');
     try {
       const ok = await loginAdmin(passwordInput);
-      if (ok) {
-        sessionStorage.setItem(SESSION_PWD_KEY, passwordInput);
-        setAdminPassword(passwordInput);
-        setPasswordInput('');
-      } else {
-        setAuthError(t('admin.wrongPassword'));
+      if (!ok) {
+        setLoginError(t('admin.wrongPassword'));
+        return;
       }
+      sessionStorage.setItem(STORAGE_KEY, passwordInput);
+      setAdminPassword(passwordInput);
+      setIsAuthenticated(true);
+      setPasswordInput('');
     } catch (err) {
-      console.error('Login error:', err);
-      setAuthError(t('send.errorGeneral'));
+      console.error('Admin login error:', err);
+      setLoginError(t('admin.envMissing'));
     } finally {
       setLoggingIn(false);
     }
   };
 
   const handleLogout = () => {
-    sessionStorage.removeItem(SESSION_PWD_KEY);
+    sessionStorage.removeItem(STORAGE_KEY);
     setAdminPassword('');
-    setItems([]);
+    setIsAuthenticated(false);
+    setSubmissions([]);
   };
 
-  const handleToggleThanked = async (id, nextStatus) => {
+  const handleMarkThanked = async (id, nextStatus = true) => {
     setUpdatingId(id);
     try {
-      await updateThankedStatus(id, nextStatus, adminPassword);
-      setItems((prev) =>
-        prev.map((item) => (item.id === id ? { ...item, thanked: nextStatus } : item))
+      const updated = await updateThankedStatus(id, nextStatus, adminPassword);
+      setSubmissions((prev) =>
+        prev.map((item) =>
+          item.id === id
+            ? {
+                ...item,
+                thanked: updated.thanked,
+                arrivedAt: updated.arrivedAt ?? item.arrivedAt,
+              }
+            : item
+        )
       );
     } catch (err) {
-      console.error('Failed to update status:', err);
+      console.error('Update thanked status error:', err);
     } finally {
       setUpdatingId(null);
     }
@@ -90,33 +108,40 @@ export default function Admin() {
 
   if (!isAuthenticated) {
     return (
-      <div className="page page-admin-login">
+      <div className="page-transition">
         <div className="card login-card">
-          <h1>{t('admin.loginTitle')}</h1>
-          <p className="page-subtitle">{t('admin.loginSubtitle')}</p>
+          <div className="page-header">
+            <h1>{t('admin.loginTitle')}</h1>
+            <p className="page-subtitle">{t('admin.loginSubtitle')}</p>
+          </div>
 
-          <form onSubmit={handleLogin} className="gift-form">
+          <form className="gift-form" onSubmit={handleLogin}>
             <div className="form-group">
               <label htmlFor="admin-password">{t('admin.passwordLabel')}</label>
               <input
                 id="admin-password"
                 type="password"
                 value={passwordInput}
-                onChange={(e) => setPasswordInput(e.target.value)}
+                onChange={(e) => {
+                  setPasswordInput(e.target.value);
+                  if (loginError) setLoginError('');
+                }}
                 placeholder={t('admin.passwordPlaceholder')}
                 disabled={loggingIn}
                 autoFocus
               />
             </div>
 
-            {authError && <div className="form-alert-error">{authError}</div>}
+            {(loginError || loadError) && (
+              <div className="form-alert-error">{loginError || loadError}</div>
+            )}
 
             <button
               type="submit"
               className="btn btn-primary btn-large"
               disabled={loggingIn}
             >
-              {loggingIn ? t('send.submitting') : t('admin.loginBtn')}
+              {t('admin.loginBtn')}
             </button>
           </form>
         </div>
@@ -125,19 +150,23 @@ export default function Admin() {
   }
 
   return (
-    <div className="page page-admin">
+    <div className="page-transition">
       <div className="admin-header">
         <h1>{t('admin.dashboardTitle')}</h1>
         <div className="admin-actions">
           <button
             type="button"
             className="btn btn-outline"
-            onClick={loadData}
+            onClick={() => loadSubmissions(adminPassword)}
             disabled={loading}
           >
             {t('admin.refresh')}
           </button>
-          <button type="button" className="btn btn-primary" onClick={handleLogout}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={handleLogout}
+          >
             {t('admin.logout')}
           </button>
         </div>
@@ -148,9 +177,9 @@ export default function Admin() {
           <div className="loading-state">{t('admin.loading')}</div>
         ) : (
           <AdminTable
-            items={items}
+            submissions={submissions}
+            onMarkThanked={handleMarkThanked}
             updatingId={updatingId}
-            onToggleThanked={handleToggleThanked}
           />
         )}
       </div>
