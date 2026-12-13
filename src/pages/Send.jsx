@@ -1,5 +1,5 @@
 import { useLanguage } from '../i18n/LanguageContext';
-import Reveal from '../components/Reveal';
+import { Reveal } from '../components/Reveal';
 import GiftForm from '../components/GiftForm';
 import GiftStatusChecker from '../components/GiftStatusChecker';
 
