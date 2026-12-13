@@ -32,6 +32,7 @@ const giftSchema = new mongoose.Schema(
     address: { type: String, default: '', trim: true },
     note: { type: String, default: '', trim: true },
     thanked: { type: Boolean, default: false },
+    arrivedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );
@@ -116,87 +117,4 @@ app.post('/api/gifts', async (req, res) => {
     try {
       await sendAutoReplyEmail({
         to: email.trim(),
-        fullName: fullName.trim(),
-        note: note.trim(),
-      });
-    } catch (mailErr) {
-      console.error('Auto-reply email error:', mailErr.message);
-    }
-
-    res.status(201).json({ id: gift._id });
-  } catch (err) {
-    res.status(500).json({ message: 'Failed to save gift', error: err.message });
-  }
-});
-
-app.post('/api/admin/login', (req, res) => {
-  const { password } = req.body;
-  if (!process.env.ADMIN_PASSWORD) {
-    return res.status(500).json({ message: 'ADMIN_PASSWORD not configured' });
-  }
-  if (password !== process.env.ADMIN_PASSWORD) {
-    return res.status(401).json({ message: 'Wrong password' });
-  }
-  res.json({ ok: true });
-});
-
-app.get('/api/gifts', requireAdmin, async (req, res) => {
-  try {
-    await connectDB();
-    const gifts = await Gift.find().sort({ createdAt: -1 }).lean();
-    const formatted = gifts.map((item) => ({
-      id: item._id.toString(),
-      fullName: item.fullName,
-      phone: item.phone,
-      email: item.email,
-      address: item.address,
-      note: item.note,
-      thanked: Boolean(item.thanked),
-    }));
-    res.json(formatted);
-  } catch (err) {
-    res.status(500).json({ message: 'Failed to fetch gifts' });
-  }
-});
-
-app.patch('/api/gifts/:id/thanked', requireAdmin, async (req, res) => {
-  try {
-    await connectDB();
-    const { thanked } = req.body;
-    const gift = await Gift.findById(req.params.id);
-    if (!gift) {
-      return res.status(404).json({ message: 'Gift not found' });
-    }
-
-    const nextStatus = Boolean(thanked);
-    const shouldSendArrivedMail = !gift.thanked && nextStatus;
-
-    gift.thanked = nextStatus;
-    await gift.save();
-
-    if (shouldSendArrivedMail && gift.email) {
-      try {
-        await sendGiftArrivedEmail({
-          to: gift.email,
-          fullName: gift.fullName,
-          note: gift.note,
-        });
-      } catch (mailErr) {
-        console.error('Gift arrived email error:', mailErr.message);
-      }
-    }
-
-    res.json({ id: gift._id.toString(), thanked: gift.thanked });
-  } catch (err) {
-    res.status(500).json({ message: 'Failed to update status' });
-  }
-});
-
-if (!process.env.VERCEL) {
-  const PORT = process.env.PORT || 5000;
-  app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
-  });
-}
-
-export default app;
+        fullName: full
