@@ -95,9 +95,19 @@ async function sendGiftArrivedEmail({ to, fullName, note }) {
   });
 }
 
+function getAdminPasswords() {
+  return [
+    ...(process.env.ADMIN_PASSWORD || '').split(','),
+    process.env.ADMIN_PASSWORD_2 || '',
+  ]
+    .map((p) => p.trim())
+    .filter(Boolean);
+}
+
 function requireAdmin(req, res, next) {
   const password = req.headers['x-admin-password'];
-  if (!process.env.ADMIN_PASSWORD || password !== process.env.ADMIN_PASSWORD) {
+  const validPasswords = getAdminPasswords();
+  if (!validPasswords.length || !validPasswords.includes(password)) {
     return res.status(401).json({ message: 'Unauthorized' });
   }
   next();
@@ -168,10 +178,11 @@ app.get('/api/gifts/status', async (req, res) => {
 
 app.post('/api/admin/login', (req, res) => {
   const { password } = req.body;
-  if (!process.env.ADMIN_PASSWORD) {
+  const validPasswords = getAdminPasswords();
+  if (!validPasswords.length) {
     return res.status(500).json({ message: 'ADMIN_PASSWORD not configured' });
   }
-  if (password !== process.env.ADMIN_PASSWORD) {
+  if (!validPasswords.includes(password)) {
     return res.status(401).json({ message: 'Wrong password' });
   }
   res.json({ ok: true });
