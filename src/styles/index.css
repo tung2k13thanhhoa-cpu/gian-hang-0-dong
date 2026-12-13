@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,600&family=Merriweather:wght@400;700&display=swap');
+
 :root {
   --bg-cream: #faf6ee;
   --bg-surface: #ffffff;
@@ -25,8 +27,12 @@
   padding: 0;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   background-color: var(--bg-cream);
   background-image:
     radial-gradient(circle at 10% 0%, rgba(201, 138, 44, 0.08), transparent 38%),
@@ -34,10 +40,12 @@ body {
   color: var(--text-main);
   line-height: 1.65;
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3 {
-  font-family: 'Lora', Georgia, serif;
+  font-family: 'Lora', 'Merriweather', 'Be Vietnam Pro', serif;
+  font-variant-numeric: lining-nums;
   color: var(--moss-dark);
   line-height: 1.28;
 }
@@ -83,6 +91,13 @@ a {
   flex-shrink: 0;
 }
 
+.topbar-brand-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}
+
 .brand-mark {
   width: 42px;
   height: 42px;
@@ -102,7 +117,8 @@ a {
 }
 
 .brand-name {
-  font-family: 'Lora', serif;
+  font-family: 'Lora', 'Merriweather', 'Be Vietnam Pro', serif;
+  font-variant-numeric: lining-nums;
   font-weight: 700;
   font-size: 1.05rem;
   color: #ffffff;
@@ -144,6 +160,10 @@ a {
 .nav-tab {
   position: relative;
   z-index: 1;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
   padding: 9px 20px;
   border-radius: 999px;
   font-size: 0.92rem;
@@ -153,10 +173,7 @@ a {
   transition: color 0.25s ease;
 }
 
-.nav-tab:hover {
-  color: #ffffff;
-}
-
+.nav-tab:hover,
 .nav-tab.active {
   color: #ffffff;
 }
@@ -181,6 +198,7 @@ a {
   background: transparent;
   padding: 5px 12px;
   border-radius: 999px;
+  font-family: inherit;
   font-weight: 600;
   font-size: 0.8rem;
   color: #cde0d5;
@@ -201,6 +219,16 @@ a {
   margin: 0 auto;
   padding: 36px 24px 72px;
   flex: 1;
+}
+
+.landing-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 88px;
+}
+
+.scroll-section {
+  scroll-margin-top: 96px;
 }
 
 .page-transition {
@@ -249,6 +277,7 @@ a {
   gap: 8px;
   padding: 12px 24px;
   border-radius: var(--radius-md);
+  font-family: inherit;
   font-weight: 600;
   font-size: 0.95rem;
   border: 1.5px solid transparent;
@@ -303,6 +332,13 @@ a {
   width: 100%;
   padding: 14px 24px;
   font-size: 1rem;
+}
+
+.btn-small {
+  padding: 7px 14px;
+  font-size: 0.82rem;
+  border-radius: 10px;
+  white-space: nowrap;
 }
 
 /* ==================== HOME PAGE ==================== */
@@ -465,14 +501,27 @@ a {
 }
 
 /* ==================== SEND PAGE & FORM ==================== */
-.send-header {
+.send-header,
+.section-header {
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
+  margin-bottom: 28px;
 }
 
-.send-cta-pill {
+.section-header h2 {
+  font-size: 2.05rem;
+  margin-bottom: 8px;
+}
+
+.section-header p {
+  color: var(--text-muted);
+  max-width: 640px;
+}
+
+.send-cta-pill,
+.cta-banner {
   display: inline-block;
   background-color: var(--honey-main);
   color: #fff;
@@ -483,6 +532,7 @@ a {
   margin-bottom: 12px;
 }
 
+.send-form-wrapper,
 .form-card {
   max-width: 720px;
   margin: 0 auto;
@@ -492,6 +542,19 @@ a {
   display: flex;
   flex-direction: column;
   gap: 18px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 30px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card .gift-form {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
 }
 
 .form-row {
@@ -571,6 +634,137 @@ a {
   max-width: 520px;
 }
 
+.email-hint-box {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  background-color: var(--honey-soft);
+  border: 1px solid #eccf99;
+  color: #7c4f0e;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+/* ==================== GIFT STATUS CHECKER ==================== */
+.status-checker-card {
+  margin-top: 28px;
+  background: #fffdf8;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 26px 24px;
+  box-shadow: 0 10px 30px rgba(31, 58, 46, 0.06);
+}
+
+.status-checker-header h3 {
+  color: var(--moss-dark);
+  font-size: 1.3rem;
+  margin: 0 0 6px;
+}
+
+.status-checker-header p {
+  color: var(--text-muted);
+  font-size: 0.94rem;
+  margin: 0 0 16px;
+}
+
+.status-search-form {
+  display: flex;
+  gap: 10px;
+}
+
+.status-search-form input {
+  flex: 1;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: 0.95rem;
+  background: #ffffff;
+  color: var(--text-main);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.status-search-form input:focus {
+  outline: none;
+  border-color: var(--moss-main);
+  box-shadow: 0 0 0 3px rgba(45, 82, 65, 0.14);
+}
+
+.status-result-area {
+  margin-top: 18px;
+}
+
+.status-empty {
+  text-align: center;
+  color: var(--text-muted);
+  background: #faf6ee;
+  border: 1px dashed #d6cab4;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 0;
+}
+
+.status-result-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.status-item {
+  background: #faf6ee;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.status-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.status-sender {
+  color: var(--moss-dark);
+  font-size: 1.02rem;
+}
+
+.status-pill {
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.status-pill-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-pill-arrived {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.92rem;
+  color: var(--text-main);
+}
+
+.status-note {
+  margin: 10px 0 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  border-top: 1px solid #e7decb;
+  padding-top: 8px;
+}
+
 /* ==================== ADMIN PAGE ==================== */
 .login-card {
   max-width: 440px;
@@ -640,6 +834,23 @@ a {
   white-space: nowrap;
 }
 
+.status-badge.status-thanked {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.status-badge.status-pending {
+  background-color: var(--honey-soft);
+  color: #8f5e14;
+}
+
+.thanked-label {
+  color: var(--success);
+  font-weight: 600;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
 .btn-status {
   padding: 7px 12px;
   border-radius: 8px;
@@ -664,94 +875,14 @@ a {
 }
 
 .loading-state,
-.empty-state {
+.empty-state,
+.admin-empty {
   text-align: center;
   padding: 36px 16px;
   color: var(--text-muted);
 }
 
-/* ==================== RESPONSIVE ==================== */
-@media (max-width: 860px) {
-  .topbar-inner {
-    flex-wrap: wrap;
-    padding: 12px 16px;
-  }
-
-  .brand-tagline {
-    display: none;
-  }
-
-  .topbar-nav {
-    order: 3;
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .nav-tab {
-    flex: 1;
-    text-align: center;
-    padding: 8px 10px;
-    font-size: 0.88rem;
-  }
-
-  .content-container {
-    padding: 24px 16px 56px;
-  }
-
-  .hero-card,
-  .media-grid,
-  .form-row {
-    grid-template-columns: 1fr;
-  }
-
-  .hero-card {
-    padding: 26px 20px;
-  }
-
-  .hero-title {
-    font-size: 2rem;
-  }
-
-  .items-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 520px) {
-  .items-grid {
-    grid-template-columns: 1fr;
-  }
-}
 /* ==================== SCROLL & TEXT REVEAL ==================== */
-html {
-  scroll-behavior: smooth;
-}
-
-.topbar-brand-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  text-align: left;
-}
-
-.nav-tab {
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-family: inherit;
-}
-
-.landing-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 88px;
-}
-
-.scroll-section {
-  scroll-margin-top: 96px;
-}
-
-/* Hiệu ứng hiện nguyên khối */
 .reveal-block {
   opacity: 0;
   transform: translateY(26px);
@@ -766,7 +897,6 @@ html {
   transform: translateY(0);
 }
 
-/* Hiệu ứng hiện từng chữ */
 .word-wrap {
   display: inline-block;
   overflow: hidden;
@@ -786,17 +916,7 @@ html {
   opacity: 1;
   transform: translateY(0);
 }
-.email-hint-box {
-  display: inline-block;
-  margin-top: 8px;
-  padding: 12px 18px;
-  border-radius: var(--radius-md);
-  background-color: var(--honey-soft);
-  border: 1px solid #eccf99;
-  color: #7c4f0e;
-  font-size: 0.92rem;
-  font-weight: 500;
-}
+
 /* ==================== THANK-YOU LETTER MODAL ==================== */
 .thankyou-overlay {
   position: fixed;
@@ -880,7 +1000,7 @@ html {
 }
 
 .letter-signature {
-  font-family: 'Lora', Georgia, serif;
+  font-family: 'Lora', 'Merriweather', 'Be Vietnam Pro', serif;
   font-style: italic;
   color: var(--moss-main);
   font-weight: 600;
@@ -907,6 +1027,53 @@ html {
   }
 }
 
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 860px) {
+  .topbar-inner {
+    flex-wrap: wrap;
+    padding: 12px 16px;
+  }
+
+  .brand-tagline {
+    display: none;
+  }
+
+  .topbar-nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .nav-tab {
+    flex: 1;
+    text-align: center;
+    padding: 8px 10px;
+    font-size: 0.88rem;
+  }
+
+  .content-container {
+    padding: 24px 16px 56px;
+  }
+
+  .hero-card,
+  .media-grid,
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-card {
+    padding: 26px 20px;
+  }
+
+  .hero-title {
+    font-size: 2rem;
+  }
+
+  .items-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 @media (max-width: 560px) {
   .thankyou-letter {
     padding: 28px 20px 24px;
@@ -919,119 +1086,14 @@ html {
   .letter-body {
     padding: 16px;
   }
-}
-/* ==================== GIFT STATUS CHECKER ==================== */
-.status-checker-card {
-  margin-top: 28px;
-  background: #fffdf8;
-  border: 1px solid #e4dac8;
-  border-radius: 20px;
-  padding: 26px 24px;
-  box-shadow: 0 10px 30px rgba(31, 58, 46, 0.06);
-}
 
-.status-checker-header h3 {
-  color: var(--moss-dark);
-  font-size: 1.3rem;
-  margin: 0 0 6px;
-}
-
-.status-checker-header p {
-  color: var(--text-muted, #526259);
-  font-size: 0.94rem;
-  margin: 0 0 16px;
-}
-
-.status-search-form {
-  display: flex;
-  gap: 10px;
-}
-
-.status-search-form input {
-  flex: 1;
-  padding: 12px 14px;
-  border: 1px solid #d6cab4;
-  border-radius: 12px;
-  font-size: 0.95rem;
-  background: #ffffff;
-}
-
-.status-result-area {
-  margin-top: 18px;
-}
-
-.status-empty {
-  text-align: center;
-  color: var(--text-muted, #526259);
-  background: #faf6ee;
-  border: 1px dashed #d6cab4;
-  border-radius: 12px;
-  padding: 16px;
-  margin: 0;
-}
-
-.status-result-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.status-item {
-  background: #faf6ee;
-  border: 1px solid #e4dac8;
-  border-radius: 14px;
-  padding: 16px 18px;
-}
-
-.status-item-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-}
-
-.status-sender {
-  color: var(--moss-dark);
-  font-size: 1.02rem;
-}
-
-.status-pill {
-  font-size: 0.82rem;
-  font-weight: 700;
-  padding: 5px 12px;
-  border-radius: 999px;
-}
-
-.status-pill-pending {
-  background: #fef3c7;
-  color: #92400e;
-}
-
-.status-pill-arrived {
-  background: #dcfce7;
-  color: #166534;
-}
-
-.status-dates {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  font-size: 0.92rem;
-  color: var(--text-main);
-}
-
-.status-note {
-  margin: 10px 0 0;
-  font-size: 0.9rem;
-  color: var(--text-muted, #526259);
-  border-top: 1px solid #e7decb;
-  padding-top: 8px;
-}
-
-@media (max-width: 560px) {
   .status-search-form {
     flex-direction: column;
+  }
+}
+
+@media (max-width: 520px) {
+  .items-grid {
+    grid-template-columns: 1fr;
   }
 }
