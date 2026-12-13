@@ -920,3 +920,118 @@ html {
     padding: 16px;
   }
 }
+/* ==================== GIFT STATUS CHECKER ==================== */
+.status-checker-card {
+  margin-top: 28px;
+  background: #fffdf8;
+  border: 1px solid #e4dac8;
+  border-radius: 20px;
+  padding: 26px 24px;
+  box-shadow: 0 10px 30px rgba(31, 58, 46, 0.06);
+}
+
+.status-checker-header h3 {
+  color: var(--moss-dark);
+  font-size: 1.3rem;
+  margin: 0 0 6px;
+}
+
+.status-checker-header p {
+  color: var(--text-muted, #526259);
+  font-size: 0.94rem;
+  margin: 0 0 16px;
+}
+
+.status-search-form {
+  display: flex;
+  gap: 10px;
+}
+
+.status-search-form input {
+  flex: 1;
+  padding: 12px 14px;
+  border: 1px solid #d6cab4;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  background: #ffffff;
+}
+
+.status-result-area {
+  margin-top: 18px;
+}
+
+.status-empty {
+  text-align: center;
+  color: var(--text-muted, #526259);
+  background: #faf6ee;
+  border: 1px dashed #d6cab4;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 0;
+}
+
+.status-result-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.status-item {
+  background: #faf6ee;
+  border: 1px solid #e4dac8;
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.status-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.status-sender {
+  color: var(--moss-dark);
+  font-size: 1.02rem;
+}
+
+.status-pill {
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.status-pill-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-pill-arrived {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.92rem;
+  color: var(--text-main);
+}
+
+.status-note {
+  margin: 10px 0 0;
+  font-size: 0.9rem;
+  color: var(--text-muted, #526259);
+  border-top: 1px solid #e7decb;
+  padding-top: 8px;
+}
+
+@media (max-width: 560px) {
+  .status-search-form {
+    flex-direction: column;
+  }
+}

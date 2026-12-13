@@ -39,3 +39,10 @@ export async function updateThankedStatus(id, thanked, adminPassword) {
   if (!res.ok) throw new Error('Failed to update status');
   return res.json();
 }
+export async function checkGiftStatus(query) {
+  const res = await fetch(
+    `${API_URL}/api/gifts/status?q=${encodeURIComponent(query.trim())}`
+  );
+  if (!res.ok) throw new Error('Failed to check gift status');
+  return res.json();
+}

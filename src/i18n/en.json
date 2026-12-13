@@ -83,6 +83,7 @@
     "loading": "Loading submissions...",
     "empty": "No gift submissions yet.",
     "colName": "Sender",
+    "colDate": "Date Sent",
     "colPhone": "Phone",
     "colEmail": "Email",
     "colAddress": "Address",
@@ -93,5 +94,20 @@
     "btnMarkThanked": "Gift has arrived",
     "thankedDone": "Arrived (Email sent)",
     "updating": "Sending email..."
+  },
+  "statusCheck": {
+    "title": "Check Gift Status",
+    "subtitle": "Enter the phone number or email you used to view your sent date and delivery status.",
+    "placeholder": "Enter phone number or email...",
+    "searchBtn": "Check Status",
+    "searching": "Checking...",
+    "emptyInput": "Please enter a phone number or email to search.",
+    "errorGeneral": "Could not check status right now. Please try again later.",
+    "notFound": "No gift submissions matched your phone number or email.",
+    "sentDateLabel": "Date Sent:",
+    "arrivedDateLabel": "Date Arrived:",
+    "noteLabel": "Notes:",
+    "statusPending": "Registered • Waiting for arrival",
+    "statusArrived": "Gift has arrived"
   }
 }

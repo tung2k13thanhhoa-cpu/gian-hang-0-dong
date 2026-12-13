@@ -1,25 +1,29 @@
 import { useLanguage } from '../i18n/LanguageContext';
-import { Reveal, RevealText } from '../components/Reveal';
+import Reveal from '../components/Reveal';
 import GiftForm from '../components/GiftForm';
+import GiftStatusChecker from '../components/GiftStatusChecker';
 
 export default function Send() {
   const { t } = useLanguage();
 
   return (
-    <div className="page page-send">
-      <header className="page-header send-header">
-        <Reveal delay={0}>
-          <span className="send-cta-pill">{t('send.ctaBanner')}</span>
+    <section id="send" className="section send-section">
+      <div className="container">
+        <Reveal>
+          <div className="section-header">
+            <span className="cta-banner">{t('send.ctaBanner')}</span>
+            <h2>{t('send.title')}</h2>
+            <p>{t('send.subtitle')}</p>
+          </div>
         </Reveal>
-        <RevealText text={t('send.title')} as="h1" step={45} />
-        <RevealText text={t('send.subtitle')} as="p" className="page-subtitle" baseDelay={150} step={22} />
-      </header>
 
-      <Reveal delay={200}>
-        <section className="card form-card">
-          <GiftForm />
-        </section>
-      </Reveal>
-    </div>
+        <Reveal>
+          <div className="send-form-wrapper">
+            <GiftForm />
+            <GiftStatusChecker />
+          </div>
+        </Reveal>
+      </div>
+    </section>
   );
 }

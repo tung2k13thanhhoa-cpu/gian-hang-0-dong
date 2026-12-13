@@ -1,10 +1,27 @@
 import { useLanguage } from '../i18n/LanguageContext';
 
-export default function AdminTable({ items, updatingId, onToggleThanked }) {
+function formatDateVN(dateStr) {
+  if (!dateStr) return '—';
+  const date = new Date(dateStr);
+  if (Number.isNaN(date.getTime())) return '—';
+
+  return new Intl.DateTimeFormat('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone: 'Asia/Ho_Chi_Minh',
+  }).format(date);
+}
+
+export default function AdminTable({
+  submissions = [],
+  onMarkThanked,
+  updatingId = null,
+}) {
   const { t } = useLanguage();
 
-  if (items.length === 0) {
-    return <div className="empty-state">{t('admin.empty')}</div>;
+  if (!submissions.length) {
+    return <div className="admin-empty">{t('admin.empty')}</div>;
   }
 
   return (
@@ -13,6 +30,7 @@ export default function AdminTable({ items, updatingId, onToggleThanked }) {
         <thead>
           <tr>
             <th>{t('admin.colName')}</th>
+            <th>{t('admin.colDate')}</th>
             <th>{t('admin.colPhone')}</th>
             <th>{t('admin.colEmail')}</th>
             <th>{t('admin.colAddress')}</th>
@@ -22,37 +40,43 @@ export default function AdminTable({ items, updatingId, onToggleThanked }) {
           </tr>
         </thead>
         <tbody>
-          {items.map((item) => {
+          {submissions.map((item) => {
             const isUpdating = updatingId === item.id;
+
             return (
-              <tr key={item.id} className={item.thanked ? 'row-thanked' : ''}>
-                <td data-label={t('admin.colName')}>
+              <tr key={item.id}>
+                <td>
                   <strong>{item.fullName}</strong>
                 </td>
-                <td data-label={t('admin.colPhone')}>
-                  <a href={`tel:${item.phone}`} className="table-link">
-                    {item.phone}
-                  </a>
-                </td>
-                <td data-label={t('admin.colEmail')}>{item.email}</td>
-                <td data-label={t('admin.colAddress')}>{item.address || '—'}</td>
-                <td data-label={t('admin.colNote')}>{item.note || '—'}</td>
-                <td data-label={t('admin.colStatus')}>
-                  <span className="status-badge">{t('admin.statusGiftSent')}</span>
-                </td>
-                <td data-label={t('admin.colAction')}>
-                  <button
-                    type="button"
-                    disabled={isUpdating || item.thanked}
-                    onClick={() => onToggleThanked(item.id, true)}
-                    className={`btn-status ${item.thanked ? 'thanked' : ''}`}
+                <td>{formatDateVN(item.createdAt)}</td>
+                <td>{item.phone}</td>
+                <td>{item.email}</td>
+                <td>{item.address || '—'}</td>
+                <td>{item.note || '—'}</td>
+                <td>
+                  <span
+                    className={`status-badge ${
+                      item.thanked ? 'status-thanked' : 'status-pending'
+                    }`}
                   >
-                    {isUpdating
-                      ? t('admin.updating')
-                      : item.thanked
-                      ? `✓ ${t('admin.thankedDone')}`
-                      : t('admin.btnMarkThanked')}
-                  </button>
+                    {item.thanked
+                      ? t('admin.thankedDone')
+                      : t('admin.statusGiftSent')}
+                  </span>
+                </td>
+                <td>
+                  {item.thanked ? (
+                    <span className="thanked-label">✓ {t('admin.thankedDone')}</span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-small"
+                      disabled={isUpdating}
+                      onClick={() => onMarkThanked && onMarkThanked(item.id, true)}
+                    >
+                      {isUpdating ? t('admin.updating') : t('admin.btnMarkThanked')}
+                    </button>
+                  )}
                 </td>
               </tr>
             );

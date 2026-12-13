@@ -83,6 +83,7 @@
     "loading": "Đang tải dữ liệu...",
     "empty": "Chưa có lượt gửi quà nào.",
     "colName": "Người gửi",
+    "colDate": "Ngày gửi",
     "colPhone": "Số điện thoại",
     "colEmail": "Email",
     "colAddress": "Địa chỉ",
@@ -93,5 +94,20 @@
     "btnMarkThanked": "Quà đã đến nơi",
     "thankedDone": "Đã đến nơi (Đã gửi mail)",
     "updating": "Đang gửi mail..."
+  },
+  "statusCheck": {
+    "title": "Tra cứu trạng thái món quà",
+    "subtitle": "Nhập số điện thoại hoặc email bạn đã đăng ký để kiểm tra ngày gửi và tiến độ tiếp nhận quà.",
+    "placeholder": "Nhập số điện thoại hoặc email...",
+    "searchBtn": "Kiểm tra",
+    "searching": "Đang tra cứu...",
+    "emptyInput": "Vui lòng nhập số điện thoại hoặc email để tra cứu.",
+    "errorGeneral": "Không thể tra cứu lúc này. Vui lòng thử lại sau.",
+    "notFound": "Không tìm thấy lượt gửi quà nào khớp với thông tin bạn nhập.",
+    "sentDateLabel": "Ngày gửi quà:",
+    "arrivedDateLabel": "Ngày đến nơi:",
+    "noteLabel": "Ghi chú:",
+    "statusPending": "Đã ghi nhận • Đang chờ quà đến",
+    "statusArrived": "Quà đã đến nơi"
   }
 }

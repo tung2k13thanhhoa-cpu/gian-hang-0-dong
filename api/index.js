@@ -32,6 +32,7 @@ const giftSchema = new mongoose.Schema(
     address: { type: String, default: '', trim: true },
     note: { type: String, default: '', trim: true },
     thanked: { type: Boolean, default: false },
+    arrivedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );
@@ -123,9 +124,45 @@ app.post('/api/gifts', async (req, res) => {
       console.error('Auto-reply email error:', mailErr.message);
     }
 
-    res.status(201).json({ id: gift._id });
+    res.status(201).json({ id: gift._id, createdAt: gift.createdAt });
   } catch (err) {
     res.status(500).json({ message: 'Failed to save gift', error: err.message });
+  }
+});
+
+// Tra cứu trạng thái gửi quà công khai bằng SĐT hoặc Email
+app.get('/api/gifts/status', async (req, res) => {
+  try {
+    await connectDB();
+    const rawQuery = String(req.query.q || '').trim();
+    if (!rawQuery) {
+      return res.status(400).json({ message: 'Missing search query' });
+    }
+
+    const normalizedPhone = rawQuery.replace(/\s+/g, '');
+    const escapedEmail = rawQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+    const gifts = await Gift.find({
+      $or: [
+        { phone: normalizedPhone },
+        { email: { $regex: `^${escapedEmail}$`, $options: 'i' } },
+      ],
+    })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const formatted = gifts.map((item) => ({
+      id: item._id.toString(),
+      fullName: item.fullName,
+      note: item.note,
+      thanked: Boolean(item.thanked),
+      createdAt: item.createdAt,
+      arrivedAt: item.arrivedAt || (item.thanked ? item.updatedAt : null),
+    }));
+
+    res.json(formatted);
+  } catch (err) {
+    res.status(500).json({ message: 'Failed to check gift status' });
   }
 });
 
@@ -152,6 +189,8 @@ app.get('/api/gifts', requireAdmin, async (req, res) => {
       address: item.address,
       note: item.note,
       thanked: Boolean(item.thanked),
+      createdAt: item.createdAt,
+      arrivedAt: item.arrivedAt || (item.thanked ? item.updatedAt : null),
     }));
     res.json(formatted);
   } catch (err) {
@@ -172,6 +211,7 @@ app.patch('/api/gifts/:id/thanked', requireAdmin, async (req, res) => {
     const shouldSendArrivedMail = !gift.thanked && nextStatus;
 
     gift.thanked = nextStatus;
+    gift.arrivedAt = nextStatus ? gift.arrivedAt || new Date() : null;
     await gift.save();
 
     if (shouldSendArrivedMail && gift.email) {
@@ -186,7 +226,11 @@ app.patch('/api/gifts/:id/thanked', requireAdmin, async (req, res) => {
       }
     }
 
-    res.json({ id: gift._id.toString(), thanked: gift.thanked });
+    res.json({
+      id: gift._id.toString(),
+      thanked: gift.thanked,
+      arrivedAt: gift.arrivedAt,
+    });
   } catch (err) {
     res.status(500).json({ message: 'Failed to update status' });
   }
