@@ -65,7 +65,7 @@ export default function Sidebar({ activeSection, onSelectSection }) {
           className="topbar-brand topbar-brand-btn"
           onClick={() => handleNavClick('home')}
         >
-          <span className="brand-mark" aria-hidden="true">0đ</span>
+          <img src="/media/icon.ico" alt="Gian Hàng 0 Đồng" className="brand-mark" />
           <div className="brand-text">
             <span className="brand-name">{t('brand.name')}</span>
             <span className="brand-tagline">{t('brand.tagline')}</span>
