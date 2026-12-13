@@ -117,6 +117,7 @@ app.post('/api/gifts', async (req, res) => {
     try {
       await sendAutoReplyEmail({
         to: email.trim(),
+<<<<<<< HEAD
         fullName: fullName.trim(),
         note: note.trim(),
       });
@@ -244,3 +245,6 @@ if (!process.env.VERCEL) {
 }
 
 export default app;
+=======
+        fullName: full
+>>>>>>> d7de72a54b2b26463798935b0b8e2649a3ea31cc
