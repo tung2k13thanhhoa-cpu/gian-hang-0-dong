@@ -18,6 +18,7 @@ export default function Admin() {
     () => Boolean(sessionStorage.getItem(STORAGE_KEY))
   );
   const [passwordInput, setPasswordInput] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
 
@@ -52,7 +53,8 @@ export default function Admin() {
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    if (!passwordInput.trim()) {
+    const cleanPassword = passwordInput.trim();
+    if (!cleanPassword) {
       setLoginError(t('admin.wrongPassword'));
       return;
     }
@@ -60,15 +62,16 @@ export default function Admin() {
     setLoggingIn(true);
     setLoginError('');
     try {
-      const ok = await loginAdmin(passwordInput);
+      const ok = await loginAdmin(cleanPassword);
       if (!ok) {
         setLoginError(t('admin.wrongPassword'));
         return;
       }
-      sessionStorage.setItem(STORAGE_KEY, passwordInput);
-      setAdminPassword(passwordInput);
+      sessionStorage.setItem(STORAGE_KEY, cleanPassword);
+      setAdminPassword(cleanPassword);
       setIsAuthenticated(true);
       setPasswordInput('');
+      setShowPassword(false);
     } catch (err) {
       console.error('Admin login error:', err);
       setLoginError(t('admin.envMissing'));
@@ -118,18 +121,40 @@ export default function Admin() {
           <form className="gift-form" onSubmit={handleLogin}>
             <div className="form-group">
               <label htmlFor="admin-password">{t('admin.passwordLabel')}</label>
-              <input
-                id="admin-password"
-                type="password"
-                value={passwordInput}
-                onChange={(e) => {
-                  setPasswordInput(e.target.value);
-                  if (loginError) setLoginError('');
-                }}
-                placeholder={t('admin.passwordPlaceholder')}
-                disabled={loggingIn}
-                autoFocus
-              />
+              <div className="password-input-wrap">
+                <input
+                  id="admin-password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={passwordInput}
+                  onChange={(e) => {
+                    setPasswordInput(e.target.value);
+                    if (loginError) setLoginError('');
+                  }}
+                  placeholder={t('admin.passwordPlaceholder')}
+                  disabled={loggingIn}
+                  autoFocus
+                />
+                <button
+                  type="button"
+                  className="password-toggle-btn"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                  title={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                >
+                  {showPassword ? (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                      <line x1="1" y1="1" x2="23" y2="23" />
+                    </svg>
+                  ) : (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  )}
+                </button>
+              </div>
             </div>
 
             {(loginError || loadError) && (
